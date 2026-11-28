@@ -1,6 +1,7 @@
-# Zimny Stadion
+# Winter Stadium
 
-A web app for an ice rink. The public can find all the key information, see available time slots for booking the ice, and buy match tickets. The app also includes an e-shop selling jerseys and other match-day items, which are delivered by courier. 
+A web app for an ice rink (winter stadium) where the public can reserve ice for a date and time and pay online, either a deposit or the full amount upfront.
+Later, maybe: mobile app, match tickets, e-shop with delivery, reminders sent the day before a reservation.
 
 You need Node.js 24 LTS (or 22.12+). Then:
 
