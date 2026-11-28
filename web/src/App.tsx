@@ -3,6 +3,17 @@ import { useEffect, useState } from 'react'
 type Health = { status: 'ok' }
 type OpeningHour = { day: string; opens: string; closes: string }
 
+// The API sends machine identifiers (monday); this maps them to text for people.
+const DAY_LABELS: Record<string, string> = {
+  monday: 'Pondelok',
+  tuesday: 'Utorok',
+  wednesday: 'Streda',
+  thursday: 'Štvrtok',
+  friday: 'Piatok',
+  saturday: 'Sobota',
+  sunday: 'Nedeľa',
+}
+
 function App() {
   const [health, setHealth] = useState<Health | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -39,16 +50,16 @@ function App() {
         API status: {error ? <strong>{error}</strong> : (health?.status ?? 'loading…')}
       </p>
 
-      <h2>Opening hours</h2>
+      <h2>Otváracie hodiny</h2>
       {hoursFailed ? (
-        <p>Opening hours are not available right now.</p>
+        <p>Otváracie hodiny momentálne nie sú dostupné.</p>
       ) : hours === null ? (
-        <p>loading…</p>
+        <p>Načítavam…</p>
       ) : (
         <ul>
           {hours.map((h) => (
             <li key={h.day}>
-              {h.day}: {h.opens}–{h.closes}
+              {DAY_LABELS[h.day] ?? h.day}: {h.opens}–{h.closes}
             </li>
           ))}
         </ul>
