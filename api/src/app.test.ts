@@ -16,12 +16,13 @@ describe('GET /api/opening-hours', () => {
     const res = await request(createApp()).get('/api/opening-hours')
 
     expect(res.status).toBe(200)
-    expect(res.body.openingHours).toHaveLength(7)
+    const days = res.body.openingHours.map((entry: { day: string }) => entry.day)
+    expect(days).toEqual(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])
     for (const entry of res.body.openingHours) {
       expect(entry).toEqual({
         day: expect.any(String),
-        opens: expect.stringMatching(/^\d{2}:\d{2}$/),
-        closes: expect.stringMatching(/^\d{2}:\d{2}$/),
+        opens: expect.stringMatching(/^([01]\d|2[0-3]):[0-5]\d$/),
+        closes: expect.stringMatching(/^([01]\d|2[0-3]):[0-5]\d$/),
       })
     }
   })
