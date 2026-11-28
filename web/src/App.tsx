@@ -26,7 +26,10 @@ function App() {
         return res.json() as Promise<{ openingHours: OpeningHour[] }>
       })
       .then((data) => setHours(data.openingHours))
-      .catch(() => setHoursFailed(true))
+      .catch((err: unknown) => {
+        console.error(err)
+        setHoursFailed(true)
+      })
   }, [])
 
   return (
