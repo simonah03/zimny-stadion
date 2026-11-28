@@ -1,13 +1,7 @@
-# Project template
+# Winter Stadium
 
-Starter for PixelNode Academy projects: a React frontend and a Node.js API in TypeScript, with tests, linting, CI and rules for AI coding agents.
-
-## Start a project from it
-
-1. Click **Use this template → Create a new repository** and create it **on your own account**, public.
-2. Add your mentor as a collaborator (**Settings → Collaborators**).
-3. Protect `main` (**Settings → Rules → Rulesets**): require a pull request with 1 approval and the `check` status check.
-4. Clone it and run:
+A web app for an ice rink (winter stadium) where the public can reserve ice for a date and time and pay online, either a deposit or the full amount upfront.
+Later, maybe: mobile app, match tickets, e-shop with delivery, reminders sent the day before a reservation.
 
 You need Node.js 24 LTS (or 22.12+). Then:
 
