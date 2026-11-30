@@ -43,6 +43,12 @@ taken from a real stadium.
   `confirmed`.
 - If nothing is paid before `expires_at`, the reservation becomes `expired`
   and the time slot is free again.
+- If a payment arrives after the reservation has expired (for example the
+  customer finishes paying at 14:17 but the hold ended at 14:15), the
+  reservation is confirmed if the time is still free on that rink. If someone
+  else has reserved it in the meantime, the payment is refunded in full. This
+  is not a cancellation by the customer, so the rule about the non-refundable
+  deposit does not apply.
 - A `confirmed` reservation can become `cancelled`. An `expired` or
   `cancelled` reservation never becomes `confirmed` again. A new reservation
   must be created.
