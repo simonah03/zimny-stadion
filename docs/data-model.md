@@ -70,6 +70,8 @@ taken from a real stadium.
 | payment_status | enum | no | pending / paid / failed |
 | method | enum | no | online / cash / card_on_site |
 | amount_cents | int | no | Amount of this payment in cents, e.g. `3000` = 30,00 € deposit for a 100,00 € reservation |
+| provider_payment_id | text | yes | Unique payment ID from the payment gateway, used to match its webhook to this row; empty for `cash` and `card_on_site` |
+| created_at | timestamp | no | When the payment was created, also for `pending` and `failed` payments |
 | paid_at | timestamp | yes | When the payment was made; empty until paid |
 
 ### RESERVATION
@@ -205,6 +207,8 @@ erDiagram
         enum payment_status
         enum method
         int amount_cents
+        text provider_payment_id
+        timestamp created_at
         timestamp paid_at
     }
 ```
