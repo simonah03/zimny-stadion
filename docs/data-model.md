@@ -87,7 +87,7 @@ taken from a real stadium.
 | id_reservation (PK) | int | no | Unique identifier of the reservation |
 | public_label | text | no | Text shown to everyone on the public schedule (e.g. club name) |
 | reservation_status | enum | no | pending_payment / confirmed / cancelled / expired |
-| expires_at | timestamp | yes | Deadline of the temporary hold (created_at + 15 min); empty once confirmed |
+| expires_at | timestamp | no | Deadline of the temporary hold (created_at + 15 min); kept after the reservation is confirmed |
 | created_at | timestamp | no | When the reservation was created |
 | cancelled_at | timestamp | yes | When the reservation was cancelled; empty if not cancelled |
 | total_price_cents | int | no | Total price of the reservation in cents, e.g. `10000` = 100,00 € for 60 minutes on the main rink |
