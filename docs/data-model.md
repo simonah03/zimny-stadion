@@ -64,6 +64,11 @@ taken from a real stadium.
   (stage 3) nobody verifies the email, so a reservation made with someone
   else's email (a typo or on purpose) would be linked to that other person's
   name and phone.
+- A reservation is possible only within the stadium's opening hours (added in
+  PR #5). The ice resurfacing after it must also end by closing time, so if
+  the stadium closes at 18:00, the last reservation ends at 17:45 at the latest.
+- A reservation cannot overlap public skating, not even partly. Public skating
+  is out of scope for now, so until it is added no time is blocked for it.
 
 ## Out of scope
 
@@ -168,6 +173,8 @@ error message, but the database is the final guard.
 ### Enforced by the application
 
 - A reservation starts every 15 minutes and lasts in steps of 30 minutes.
+- A reservation, including the ice resurfacing after it, fits within the
+  opening hours.
 - Allowed state changes of a reservation (for example `expired` never becomes
   `confirmed`).
 - Rounding of the deposit and what happens when a payment arrives after the
