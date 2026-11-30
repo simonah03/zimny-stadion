@@ -25,6 +25,13 @@ taken from a real stadium.
 - With these prices and a 30 % deposit, the deposit is always a whole number
   of euros. If the deposit is not a whole number of euros, it is rounded up
   to the next whole euro.
+- All money amounts are stored as whole cents (`int`), for example 15,00 € is
+  stored as `1500`. Columns that hold money end with `_cents`. Amounts are
+  converted to euros only when they are shown to the user.
+- When an admin types a price, both a comma and a dot are accepted as the
+  decimal separator (`49,9`, `49,90` and `49.90` are all stored as `4990`).
+  At most two decimal places are allowed. Input with spaces or thousands
+  separators (`1 250,50`, `1.250,50`) is rejected with an error message.
 - The deposit is not refunded when a reservation is cancelled.
 - The customer pays either the deposit or the full amount when
   reserving, and the remainder can be paid at the stadium or online later.
@@ -41,7 +48,7 @@ taken from a real stadium.
   must be created.
 - Every payment is stored as a separate row in `payment` with a type:
   `deposit`, `remainder` or `full`.
-- The remaining amount is calculated as `total_price` minus the sum of all
+- The remaining amount is calculated as `total_price_cents` minus the sum of all
   paid payments. The reservation is fully paid when the remaining amount is 0.
 
 ## Out of scope
@@ -62,7 +69,7 @@ taken from a real stadium.
 | payment_type | enum | no | deposit / remainder / full |
 | payment_status | enum | no | pending / paid / failed |
 | method | enum | no | online / cash / card_on_site |
-| amount | int | no | Amount of this payment in whole euros |
+| amount_cents | int | no | Amount of this payment in cents, e.g. `3000` = 30,00 € deposit for a 100,00 € reservation |
 | paid_at | timestamp | yes | When the payment was made; empty until paid |
 
 ### RESERVATION
@@ -75,7 +82,7 @@ taken from a real stadium.
 | expires_at | timestamp | yes | Deadline of the temporary hold (created_at + 15 min); empty once confirmed |
 | created_at | timestamp | no | When the reservation was created |
 | cancelled_at | timestamp | yes | When the reservation was cancelled; empty if not cancelled |
-| total_price | int | no | Total price of the reservation in whole euros |
+| total_price_cents | int | no | Total price of the reservation in cents, e.g. `10000` = 100,00 € for 60 minutes on the main rink |
 | token | text | no | Unique random code encoded in the QR/bar code, used by the cashier |
 | ice_resurfacing | int | no | Minutes reserved after the booking for ice resurfacing |
 | id_customer_FK | int | no | Person who made the reservation |
@@ -112,7 +119,7 @@ taken from a real stadium.
 | id_rink (PK) | int | no | Unique identifier of the rink |
 | name | text | no | Display name of the rink |
 | size_type | enum | no | main / small |
-| price_per_half_hour | int | no | Price in whole euros for 30 minutes on this rink |
+| price_per_half_hour_cents | int | no | Price in cents for 30 minutes on this rink, e.g. `5000` = 50,00 € for the main rink |
 
 ### TIME_SLOT
 
@@ -165,7 +172,7 @@ erDiagram
         int id_rink PK
         text name
         enum size_type
-        int price_per_half_hour
+        int price_per_half_hour_cents
     }
 
     TIME_SLOT {
@@ -182,7 +189,7 @@ erDiagram
         timestamp expires_at
         timestamp created_at
         timestamp cancelled_at
-        int total_price
+        int total_price_cents
         text token
         int ice_resurfacing
         int id_customer_FK FK
@@ -197,7 +204,7 @@ erDiagram
         enum payment_type
         enum payment_status
         enum method
-        int amount
+        int amount_cents
         timestamp paid_at
     }
 ```
