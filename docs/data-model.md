@@ -56,6 +56,8 @@ taken from a real stadium.
   `deposit`, `remainder` or `full`.
 - The remaining amount is calculated as `total_price_cents` minus the sum of all
   paid payments. The reservation is fully paid when the remaining amount is 0.
+- The public schedule never shows the customer's name. It shows only the
+  `public_label` that the customer filled in themselves, otherwise "Reserved".
 
 ## Out of scope
 
@@ -85,7 +87,7 @@ taken from a real stadium.
 | Field | Type | Null | Description |
 |---|---|---|---|
 | id_reservation (PK) | int | no | Unique identifier of the reservation |
-| public_label | text | no | Text shown to everyone on the public schedule (e.g. club name) |
+| public_label | text | yes | Text shown to everyone on the public schedule (e.g. club name); if empty, the schedule shows "Reserved" |
 | reservation_status | enum | no | pending_payment / confirmed / cancelled / expired |
 | expires_at | timestamp | no | Deadline of the temporary hold (created_at + 15 min); kept after the reservation is confirmed |
 | created_at | timestamp | no | When the reservation was created |
