@@ -15,7 +15,7 @@ taken from a real stadium.
   share the same time slot on the same rink.
 - A customer or an organization can reserve a rink for a minimum of
   30 minutes. Longer reservations grow in steps of 30 minutes
-  (60, 90, 120, 180 minutes, ...).
+  (e.g. 60, 90, 120, 150, 180 minutes).
 - A reservation can start every 15 minutes (:00, :15, :30, :45).
 - After every reservation the rink is blocked for 15 minutes for ice
   resurfacing. The next reservation can start only after this time.
