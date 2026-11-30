@@ -72,10 +72,10 @@ taken from a real stadium.
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_payment (PK) | int | no | Unique identifier of the payment |
-| id_reservation_FK | int | no | Reservation this payment belongs to |
-| payment_type | enum | no | deposit / remainder / full |
-| payment_status | enum | no | pending / paid / failed |
+| id (PK) | int | no | Unique identifier of the payment |
+| reservation_id | int | no | Reservation this payment belongs to |
+| type | enum | no | deposit / remainder / full |
+| status | enum | no | pending / paid / failed |
 | method | enum | no | online / cash / card_on_site |
 | amount_cents | int | no | Amount of this payment in cents, e.g. `3000` = 30,00 € deposit for a 100,00 € reservation |
 | provider_payment_id | text | yes | Unique payment ID from the payment gateway, used to match its webhook to this row; empty for `cash` and `card_on_site` |
@@ -86,25 +86,25 @@ taken from a real stadium.
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_reservation (PK) | int | no | Unique identifier of the reservation |
+| id (PK) | int | no | Unique identifier of the reservation |
 | public_label | text | yes | Text shown to everyone on the public schedule (e.g. club name); if empty, the schedule shows "Reserved" |
-| reservation_status | enum | no | pending_payment / confirmed / cancelled / expired |
+| status | enum | no | pending_payment / confirmed / cancelled / expired |
 | expires_at | timestamp | no | Deadline of the temporary hold (created_at + 15 min); kept after the reservation is confirmed |
 | created_at | timestamp | no | When the reservation was created |
 | cancelled_at | timestamp | yes | When the reservation was cancelled; empty if not cancelled |
 | total_price_cents | int | no | Total price of the reservation in cents, e.g. `10000` = 100,00 € for 60 minutes on the main rink |
 | token | text | no | Unique random code encoded in the QR/bar code, used by the cashier |
 | ice_resurfacing | int | no | Minutes reserved after the booking for ice resurfacing |
-| id_customer_FK | int | no | Person who made the reservation |
-| id_organization_FK | int | yes | Club or company, only if invoicing an organization |
-| id_rink_FK | int | no | Rink being reserved |
-| id_time_slot_FK | int | no | Booked date and time |
+| customer_id | int | no | Person who made the reservation |
+| organization_id | int | yes | Club or company, only if invoicing an organization |
+| rink_id | int | no | Rink being reserved |
+| time_slot_id | int | no | Booked date and time |
 
 ### CUSTOMER
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_customer (PK) | int | no | Unique identifier of the customer |
+| id (PK) | int | no | Unique identifier of the customer |
 | first_name | text | no | First name of the person who reserves |
 | last_name | text | no | Last name of the person who reserves |
 | phone | text | no | Contact phone number, including country code |
@@ -114,8 +114,8 @@ taken from a real stadium.
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_organization (PK) | int | no | Unique identifier of the organization |
-| organization_name | text | no | Official name used on invoices |
+| id (PK) | int | no | Unique identifier of the organization |
+| name | text | no | Official name used on invoices |
 | ico | text | no | Company registration number |
 | dic | text | yes | Tax identification number |
 | ic_dph | text | yes | VAT identification number, only for VAT payers |
@@ -126,7 +126,7 @@ taken from a real stadium.
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_rink (PK) | int | no | Unique identifier of the rink |
+| id (PK) | int | no | Unique identifier of the rink |
 | name | text | no | Display name of the rink |
 | size_type | enum | no | main / small |
 | price_per_half_hour_cents | int | no | Price in cents for 30 minutes on this rink, e.g. `5000` = 50,00 € for the main rink |
@@ -135,10 +135,10 @@ taken from a real stadium.
 
 | Field | Type | Null | Description |
 |---|---|---|---|
-| id_time_slot (PK) | int | no | Unique identifier of the time slot |
-| time_slot_date | date | no | Day of the booking |
-| time_slot_start | time | no | Start time |
-| time_slot_end | time | no | End time (ice resurfacing time is not included) |
+| id (PK) | int | no | Unique identifier of the time slot |
+| date | date | no | Day of the booking |
+| start_time | time | no | Start time |
+| end_time | time | no | End time (ice resurfacing time is not included) |
 
 ## Constraints
 
@@ -154,7 +154,8 @@ error message, but the database is the final guard.
   for payments without a gateway).
 - `CHECK` that money amounts are positive: `payment.amount_cents > 0`,
   `reservation.total_price_cents > 0` and `rink.price_per_half_hour_cents > 0`.
-- `FOREIGN KEY` on every `_FK` field.
+- `FOREIGN KEY` on every field ending with `_id` that points to another table.
+  `provider_payment_id` is an ID from the payment gateway, not a foreign key.
 - Preventing double booking: to be added after we agree on the reservation
   time model.
 
@@ -187,7 +188,7 @@ erDiagram
     RESERVATION ||--o{ PAYMENT : "is paid by"
 
     CUSTOMER {
-        int id_customer PK
+        int id PK
         text first_name
         text last_name
         text phone
@@ -195,8 +196,8 @@ erDiagram
     }
 
     ORGANIZATION {
-        int id_organization PK
-        text organization_name
+        int id PK
+        text name
         text ico
         text dic
         text ic_dph
@@ -205,40 +206,40 @@ erDiagram
     }
 
     RINK {
-        int id_rink PK
+        int id PK
         text name
         enum size_type
         int price_per_half_hour_cents
     }
 
     TIME_SLOT {
-        int id_time_slot PK
-        date time_slot_date
-        time time_slot_start
-        time time_slot_end
+        int id PK
+        date date
+        time start_time
+        time end_time
     }
 
     RESERVATION {
-        int id_reservation PK
+        int id PK
         text public_label
-        enum reservation_status
+        enum status
         timestamp expires_at
         timestamp created_at
         timestamp cancelled_at
         int total_price_cents
         text token
         int ice_resurfacing
-        int id_customer_FK FK
-        int id_organization_FK FK
-        int id_rink_FK FK
-        int id_time_slot_FK FK
+        int customer_id FK
+        int organization_id FK
+        int rink_id FK
+        int time_slot_id FK
     }
 
     PAYMENT {
-        int id_payment PK
-        int id_reservation_FK FK
-        enum payment_type
-        enum payment_status
+        int id PK
+        int reservation_id FK
+        enum type
+        enum status
         enum method
         int amount_cents
         text provider_payment_id
