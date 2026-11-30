@@ -140,6 +140,32 @@ taken from a real stadium.
 | time_slot_start | time | no | Start time |
 | time_slot_end | time | no | End time (ice resurfacing time is not included) |
 
+## Constraints
+
+Important rules are enforced by the database, so they hold even if some code
+forgets to check them. The application may check them too, to show a clear
+error message, but the database is the final guard.
+
+### Enforced by the database
+
+- `NOT NULL` on every field with `no` in the Null column.
+- `UNIQUE` on `reservation.token`, `organization.ico` and
+  `payment.provider_payment_id` (empty values are allowed more than once,
+  for payments without a gateway).
+- `CHECK` that money amounts are positive: `payment.amount_cents > 0`,
+  `reservation.total_price_cents > 0` and `rink.price_per_half_hour_cents > 0`.
+- `FOREIGN KEY` on every `_FK` field.
+- Preventing double booking: to be added after we agree on the reservation
+  time model.
+
+### Enforced by the application
+
+- A reservation starts every 15 minutes and lasts in steps of 30 minutes.
+- Allowed state changes of a reservation (for example `expired` never becomes
+  `confirmed`).
+- Rounding of the deposit and what happens when a payment arrives after the
+  reservation has expired.
+
 ## Relationships
 
 - RESERVATION 1:N PAYMENT
