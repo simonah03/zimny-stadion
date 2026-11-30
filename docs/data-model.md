@@ -58,6 +58,12 @@ taken from a real stadium.
   paid payments. The reservation is fully paid when the remaining amount is 0.
 - The public schedule never shows the customer's name. It shows only the
   `public_label` that the customer filled in themselves, otherwise "Reserved".
+- Every reservation creates a new row in `customer` with the contact details
+  entered for that reservation, even if the same person has reserved before.
+  We do not look up existing customers by email, because until user accounts
+  (stage 3) nobody verifies the email, so a reservation made with someone
+  else's email (a typo or on purpose) would be linked to that other person's
+  name and phone.
 
 ## Out of scope
 
