@@ -64,6 +64,13 @@ taken from a real stadium.
   (stage 3) nobody verifies the email, so a reservation made with someone
   else's email (a typo or on purpose) would be linked to that other person's
   name and phone.
+- For the same reason, every reservation invoiced to an organization creates
+  a new row in `organization` with the billing details entered for that
+  reservation. We do not look up existing organizations by `ico`, because
+  anyone can find out a club's IČO. Reusing the row would either overwrite the
+  club's billing details (and send its invoices to someone else's email) or
+  invoice the club for a reservation it did not make. A separate row also keeps
+  the billing details as they were when the reservation was made.
 - A reservation is possible only within the stadium's opening hours (added in
   PR #5). The ice resurfacing after it must also end by closing time, so if
   the stadium closes at 18:00, the last reservation ends at 17:45 at the latest.
@@ -160,9 +167,8 @@ error message, but the database is the final guard.
 ### Enforced by the database
 
 - `NOT NULL` on every field with `no` in the Null column.
-- `UNIQUE` on `reservation.token`, `organization.ico` and
-  `payment.provider_payment_id` (empty values are allowed more than once,
-  for payments without a gateway).
+- `UNIQUE` on `reservation.token` and `payment.provider_payment_id` (empty
+  values are allowed more than once, for payments without a gateway).
 - `CHECK` that money amounts are positive: `payment.amount_cents > 0`,
   `reservation.total_price_cents > 0` and `rink.price_per_half_hour_cents > 0`.
 - `FOREIGN KEY` on every field ending with `_id` that points to another table.
