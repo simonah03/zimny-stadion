@@ -112,7 +112,7 @@ taken from a real stadium.
 | cancelled_at | timestamp | yes | When the reservation was cancelled; empty if not cancelled |
 | total_price_cents | int | no | Total price of the reservation in cents, e.g. `10000` = 100,00 € for 60 minutes on the main rink |
 | token | text | no | Unique random code encoded in the QR/bar code, used by the cashier |
-| ice_resurfacing | int | no | Minutes reserved after the booking for ice resurfacing |
+| ice_resurfacing_minutes | int | no | Minutes reserved after the booking for ice resurfacing |
 | customer_id | int | no | Person who made the reservation |
 | organization_id | int | yes | Club or company, only if invoicing an organization |
 | rink_id | int | no | Rink being reserved |
@@ -247,7 +247,7 @@ erDiagram
         timestamp cancelled_at
         int total_price_cents
         text token
-        int ice_resurfacing
+        int ice_resurfacing_minutes
         int customer_id FK
         int organization_id FK
         int rink_id FK
